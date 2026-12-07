@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "author": "Martin",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-s3-devkitc-1", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-hc-sr04", "id": "sonar", "top": -150, "left": -260, "attrs": { "distance": "50" } },
+    { "type": "wokwi-buzzer", "id": "buzzer", "top": 40, "left": -260, "attrs": { "volume": "0.1" } },
+    { "type": "wokwi-rgb-led", "id": "rgb", "top": 180, "left": -230, "attrs": { "common": "anode" } },
+    { "type": "wokwi-7segment", "id": "seg", "top": 20, "left": 260, "attrs": { "common": "anode" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+
+    [ "sonar:VCC", "esp:5V", "red", [] ],
+    [ "sonar:GND", "esp:GND.1", "black", [] ],
+    [ "sonar:TRIG", "esp:13", "orange", [] ],
+    [ "sonar:ECHO", "esp:14", "yellow", [] ],
+
+    [ "buzzer:1", "esp:GND.1", "black", [] ],
+    [ "buzzer:2", "esp:21", "purple", [] ],
+
+    [ "rgb:COM", "esp:3V3.1", "red", [] ],
+    [ "rgb:R", "esp:2", "red", [] ],
+    [ "rgb:G", "esp:1", "green", [] ],
+    [ "rgb:B", "esp:42", "blue", [] ],
+
+    [ "seg:COM.1", "esp:3V3.1", "red", [] ],
+    [ "seg:A", "esp:4", "green", [] ],
+    [ "seg:B", "esp:5", "green", [] ],
+    [ "seg:C", "esp:6", "green", [] ],
+    [ "seg:D", "esp:7", "green", [] ],
+    [ "seg:E", "esp:8", "green", [] ],
+    [ "seg:F", "esp:9", "green", [] ],
+    [ "seg:G", "esp:10", "green", [] ]
+  ],
+  "dependencies": {}
+}
