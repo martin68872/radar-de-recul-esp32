@@ -38,14 +38,10 @@ IMAGE: schema_cablage.png
 ## Démo
 IMAGE: demo.gif
 
-## Compétences mobilisées (BTS SIO)
-- Travailler en mode projet
-- Mettre à disposition un service (prototype fonctionnel)
-- Développer la présence en ligne (publication GitHub)
 
 ## Améliorations possibles
 - Afficher la distance sur l'écran LCD1602
 - Envoyer la distance sur le téléphone en Bluetooth
 
 ## Auteur
-Martin – BTS SIO
+Martin Massé
