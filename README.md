@@ -1,4 +1,4 @@
-# 🚗 Radar de recul – ESP32-S3
+# Radar de recul – ESP32-S3
 
 Simule le radar de recul d'une voiture : plus l'obstacle est proche,
 plus le buzzer bipe vite et la LED passe du vert au rouge.
