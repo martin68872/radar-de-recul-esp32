@@ -1,0 +1,16 @@
+# Fichiers compilés Arduino
+build/
+*.bin
+*.elf
+*.hex
+
+# Infos privées (mot de passe Wi-Fi, etc.)
+config.h
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# Éditeurs
+.vscode/
+.idea/
