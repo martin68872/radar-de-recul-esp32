@@ -2,8 +2,8 @@
 
 Prototype de radar de recul comme sur une voiture : un capteur à ultrasons
 mesure en continu la distance d'un obstacle, un afficheur 7 segments
-indique cette distance en dizaines de centimètres, et un buzzer bipe de plus
-en plus vite à mesure que l'obstacle se rapproche.
+indique cette distance en dizaines de centimètres, une LED RGB change de
+couleur et un buzzer bipe de plus en plus vite quand l'obstacle approche.
 
 IMAGE: montage.jpg
 
@@ -15,12 +15,13 @@ l'écho à revenir. L'ESP32 convertit ce temps en distance :
 
 distance (cm) = durée de l'écho (µs) × 0,0343 / 2
 
-La mesure est répétée plusieurs fois par seconde pour suivre l'obstacle
-en temps réel.
+La mesure est refaite plusieurs fois par seconde. Si aucun écho ne revient
+en 30 ms (rien devant le capteur), la distance vaut 0 et elle est traitée
+comme « loin ».
 
 ### 2. Affichage de la distance
-La distance est affichée sur un afficheur 7 segments, arrondie à la dizaine
-de centimètres inférieure :
+L'afficheur 7 segments n'a qu'un chiffre : il montre donc les dizaines de
+centimètres (la partie décimale est coupée).
 
 | Distance mesurée | Chiffre affiché |
 |---|---|
@@ -30,28 +31,28 @@ de centimètres inférieure :
 | ... | ... |
 | 90 cm et plus | 9 |
 
-L'afficheur est piloté par un registre à décalage 74HC595, ce qui permet de
-commander les 8 segments avec seulement 3 broches de l'ESP32.
+Chaque segment (A à G) est branché sur sa propre broche de l'ESP32.
+Une fonction allume les bons segments pour dessiner chaque chiffre de 0 à 9.
 
-### 3. Alerte sonore
-Le buzzer change de rythme selon la distance, comme un vrai radar de recul :
+### 3. Alerte visuelle et sonore
+| Distance | LED RGB | Buzzer |
+|---|---|---|
+| Plus de 100 cm (ou rien détecté) | Verte | Silence |
+| 10 à 100 cm | Jaune | Bips qui accélèrent quand on approche |
+| Moins de 10 cm | Rouge | Bips très rapides |
 
-| Distance | Comportement du buzzer |
-|---|---|
-| Plus de 50 cm | Silence |
-| 30 à 50 cm | Bips lents |
-| 10 à 30 cm | Bips rapides |
-| Moins de 10 cm | Son continu : stop ! |
+Entre 10 et 100 cm, la pause entre deux bips est calculée avec map() :
+elle passe de 800 ms à 100 cm jusqu'à 80 ms à 10 cm.
 
 ### 4. Suivi sur le PC
-Chaque mesure est aussi envoyée sur le moniteur série (115200 bauds),
-ce qui permet de vérifier la précision du capteur.
+Chaque mesure est envoyée sur le moniteur série (115200 bauds), ce qui
+permet de vérifier la précision du capteur.
 
 ## Matériel
 - Carte Freenove ESP32-S3 WROOM
 - Capteur à ultrasons HC-SR04
-- Afficheur 7 segments 1 chiffre
-- Registre à décalage 74HC595
+- Afficheur 7 segments 1 chiffre (anode commune)
+- LED RGB
 - Buzzer actif
 - Résistances 220 Ω
 - Breadboard et câbles
@@ -59,12 +60,19 @@ ce qui permet de vérifier la précision du capteur.
 ## Câblage
 | Composant | Broche ESP32-S3 |
 |---|---|
-| HC-SR04 Trig | GPIO ? |
-| HC-SR04 Echo | GPIO ? |
-| 74HC595 DS (data) | GPIO ? |
-| 74HC595 ST_CP (latch) | GPIO ? |
-| 74HC595 SH_CP (clock) | GPIO ? |
-| Buzzer | GPIO ? |
+| HC-SR04 Trig | GPIO 13 |
+| HC-SR04 Echo | GPIO 14 |
+| Buzzer | GPIO 21 |
+| LED RGB rouge | GPIO 2 |
+| LED RGB verte | GPIO 1 |
+| LED RGB bleue | GPIO 42 |
+| Segment A | GPIO 4 |
+| Segment B | GPIO 5 |
+| Segment C | GPIO 6 |
+| Segment D | GPIO 7 |
+| Segment E | GPIO 8 |
+| Segment F | GPIO 9 |
+| Segment G | GPIO 10 |
 
 IMAGE: schema_cablage.png
 
@@ -80,12 +88,12 @@ IMAGE: demo.gif
 ## Limites
 - Portée fiable du HC-SR04 : environ 2 cm à 4 m.
 - Les surfaces molles ou inclinées renvoient mal les ultrasons.
-- L'afficheur 1 chiffre limite l'affichage à 90 cm et plus.
+- L'afficheur 1 chiffre ne donne qu'une précision à 10 cm près.
 
 ## Améliorations possibles
-- Afficheur 4 chiffres pour la distance exacte au centimètre
+- Afficheur 4 chiffres pour la distance au centimètre
 - Écran LCD1602 avec une jauge
 - Envoi de la distance sur le téléphone en Bluetooth
 
 ## Auteur
-Martin
+Martin Massé
